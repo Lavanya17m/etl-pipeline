@@ -1,0 +1,42 @@
+# One entry per source. 'name' becomes the table name in DuckDB.
+# type: csv | excel | json | parquet
+# location: URL or local path
+# options: passed to the pandas reader (sep, sheet_name, encoding, header, ...)
+# For json, options.path = dotted path to the list of records, e.g. "data.items"
+# headers: for APIs; ${ENV_VAR} is expanded (store secrets in GitHub Secrets)
+# mode: replace (default) or append
+sources:
+  # ---- CSV ----
+  - {name: customers,       type: csv, location: data/customers.csv,       date_columns: [signup_date]}
+  - {name: orders,          type: csv, location: data/orders.csv,          date_columns: [order_date]}
+  - {name: products,       type: csv, location: data/products.csv}
+  - {name: employees,       type: csv, location: data/employees.csv,       date_columns: [hire_date]}
+  - {name: web_traffic,     type: csv, location: data/web_traffic.csv,     date_columns: [date], options: {sep: ";"}}
+  - {name: inventory,       type: csv, location: data/inventory.csv}
+  - {name: suppliers,       type: csv, location: data/suppliers.csv,       options: {encoding: latin-1}}
+  - {name: returns,         type: csv, location: data/returns.csv,         date_columns: [return_date]}
+  - {name: marketing_spend, type: csv, location: data/marketing_spend.csv}
+  - {name: support_tickets, type: csv, location: data/support_tickets.csv, date_columns: [created]}
+
+  # ---- Excel ----
+  - {name: budget,          type: excel, location: data/budget.xlsx}
+  - {name: sales_targets,   type: excel, location: data/sales_targets.xlsx, options: {sheet_name: Targets}}
+  - {name: hr_leave,        type: excel, location: data/hr_leave.xlsx,       date_columns: [start]}
+  - {name: expenses,        type: excel, location: data/expenses.xlsx,       date_columns: [date], options: {header: 3}}
+
+  # ---- JSON ----
+  - {name: api_customers,   type: json, location: data/api_customers.json,  options: {path: data.customers}}
+  - {name: weather,         type: json, location: data/weather.json,        date_columns: [date]}
+  - {name: reviews,         type: json, location: data/reviews.json,        options: {path: results}}
+  - {name: shipments,       type: json, location: data/shipments.json,      options: {path: shipments}}
+
+  # ---- Parquet ----
+  - {name: sensor_readings, type: parquet, location: data/sensor_readings.parquet}
+  - {name: stock_prices,    type: parquet, location: data/stock_prices.parquet}
+
+  # ---- Remote example (URL or API with auth header) ----
+  # - name: crm_api
+  #   type: json
+  #   location: https://api.example.com/v1/customers
+  #   headers: {Authorization: "Bearer ${CRM_TOKEN}"}
+  #   options: {path: "data.customers"}
