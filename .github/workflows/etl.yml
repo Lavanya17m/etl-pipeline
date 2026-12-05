@@ -1,0 +1,26 @@
+name: ETL
+on:
+  schedule:
+    - cron: "0 6 * * *"   # daily at 06:00 UTC
+  workflow_dispatch:       # manual run button
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python etl.py
+        env:
+          # CRM_TOKEN: ${{ secrets.CRM_TOKEN }}
+          DB_PATH: warehouse.duckdb
+      # Runners are wiped after each run, so keep the database as an artifact
+      - uses: actions/upload-artifact@v4
+        with:
+          name: warehouse
+          path: warehouse.duckdb
+          retention-days: 30
